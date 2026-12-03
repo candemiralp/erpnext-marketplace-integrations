@@ -35,6 +35,7 @@
   "shipments_section",
   "push_shipments",
   "require_track_and_trace",
+  "track_and_trace_from_labels",
   "shipments_column",
   "default_transporter_code",
   "vvb_section",
@@ -262,6 +263,13 @@
    "label": "Require Track & Trace"
   },
   {
+   "default": "0",
+   "description": "Labels made with the Shipping Integrations app fill in the bol Track & Trace and send it to bol. Delivery Notes can then be submitted without a code.",
+   "fieldname": "track_and_trace_from_labels",
+   "fieldtype": "Check",
+   "label": "Track & Trace from Carrier Labels"
+  },
+  {
    "fieldname": "shipments_column",
    "fieldtype": "Column Break"
   },
@@ -452,7 +460,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-13 11:50:21.531194",
+ "modified": "2026-12-03 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bol",
  "name": "Bol Settings",

@@ -87,7 +87,13 @@ def before_submit_delivery_note(doc, method=None):
 		return
 	if not doc.bol_transporter_code:
 		frappe.throw(_("Set the bol Transporter before submitting."), title=_("bol Shipment"))
-	if _settings().require_track_and_trace and not (doc.bol_track_and_trace or "").strip():
+	settings = _settings()
+	# With carrier labels the code comes after submit: the label is made from the submitted note (ADR-019).
+	if (
+		settings.require_track_and_trace
+		and not settings.track_and_trace_from_labels
+		and not (doc.bol_track_and_trace or "").strip()
+	):
 		frappe.throw(
 			_("Fill in the bol Track & Trace before submitting: bol needs it to confirm the shipment."),
 			title=_("bol Shipment"),

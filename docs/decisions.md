@@ -815,3 +815,35 @@ their columns). Checked on `dev.localhost`: Settings 2/3 → *2-3 working days*,
 accepts the multi-day times without `ultimateOrderTime` is first seen on production: a rejection shows as
 `Not synced` with bol's violations on the Item. Changing the Settings time re-syncs offers with the daily
 reconcile, not at once.
+
+## ADR-019 — Track & trace from carrier labels (2026-12-03)
+
+**Context.** Shipment confirmation (ADR-011) sends the Delivery Note's *bol Transporter* and *bol Track & Trace*,
+typed by hand. The Shipping Integrations app makes carrier labels (PostNL) from a **submitted** Delivery Note, so
+with *Require Track & Trace* on the note couldn't be submitted, and the label's barcode never reached bol.
+
+**Decision.**
+- **No dependency.** The app subscribes to the Shipping Integrations app's event outbox through its
+  `shipping_event_handlers` hook (`label_created`, `label_voided` → `bol/carrier_labels.py`). It's not in
+  `required_apps` and nothing imports from it: the handler gets the outbox's schema-1 payload as a plain dict
+  (`tracking_number`, `carrier`, `references.delivery_notes`). Without that app installed nothing calls the hook. A
+  payload with another `schema` raises, so the outbox retries it and alerts when it's Dead.
+- **Switched on in Bol Settings** (*Track & Trace from Carrier Labels*, needs *Push Shipments*). It also lifts
+  *Require Track & Trace* at submit for items you ship yourself; the transporter is still required.
+- **Getting the code to bol reuses the shipment flow**, no new API call: the handler `db_set`s the fields, then a
+  `Confirmed` shipment gets `enqueue_transport`; a `Pending` one is sent by `on_shipment_success` (it compares the
+  Delivery Note's code with the one POSTed); a `Failed`/`Unknown` one POSTs it on the next attempt.
+- **One code per shipment, never overwritten.** bol takes one track & trace per shipment and its API can't change
+  one it has. The first parcel's code is kept; a different code already on the note (another parcel's, or typed by
+  hand) stays, and the unused one is commented. This also makes a repeated delivery (the outbox is at-least-once) a
+  no-op.
+- **Void.** `label_voided` clears the note's code only when it is the voided one, so the next label fills in its
+  own. When the shipment is `Confirmed` bol may already have it: the comment points to the seller dashboard, as
+  `update_transport` does.
+- **Carriers.** `CARRIER_TRANSPORTERS` maps the app's carrier names to bol's codes: only `postnl → TNT` for now; a
+  test keeps the values in `TRANSPORTER_CODES`. An unmapped carrier gets a comment and nothing is filled in.
+- **Left alone:** returns (their references are the original's notes), drafts, non-bol notes, notes with a
+  Verzenden via bol label, and items bol ships.
+
+**Not checked live.** The bol demo keeps shipments `Pending` (ADR-011), so the transport update after a label is
+covered by tests with bol faked, not seen on the demo.

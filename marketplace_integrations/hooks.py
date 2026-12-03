@@ -286,6 +286,15 @@ scheduler_events = {
 # unused bol label, story 09). Their Dynamic Links would otherwise block the delete.
 ignore_links_on_delete = ["Bol Process", "Ecommerce Integration Log"]
 
+# Shipping events of the Shipping Integrations app
+# ------------------------------------------------
+# Only that app reads this hook: without it installed nothing calls these (no required_apps entry, ADR-019).
+# Bol Settings > Track & Trace from Carrier Labels switches them on.
+shipping_event_handlers = {
+	"label_created": ["marketplace_integrations.bol.carrier_labels.on_label_created"],
+	"label_voided": ["marketplace_integrations.bol.carrier_labels.on_label_voided"],
+}
+
 # Request Events
 # ----------------
 # before_request = ["marketplace_integrations.utils.before_request"]

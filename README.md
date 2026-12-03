@@ -27,6 +27,8 @@ Retailer API. Voor verkopers op bol.com in Nederland en België die zelf verzend
 - **Order import**: every new bol.com order becomes a Sales Order, with NL and BE (OSS) tax templates.
 - **Shipment confirmation**: submitting a Delivery Note confirms the shipment at bol.com, with
   track & trace (PostNL and other transporters).
+- **Carrier labels**: with the Shipping Integrations app installed, the track & trace of its labels
+  (PostNL) is filled in on the Delivery Note and sent to bol.com by itself.
 - **Verzenden via bol (VVB)**: buy bol.com shipping labels from the Delivery Note and attach the PDF.
 - **Cancellations and returns**: bol.com cancellations update the Sales Order; returns become return
   Delivery Notes, and the handling result is reported back to bol.com.

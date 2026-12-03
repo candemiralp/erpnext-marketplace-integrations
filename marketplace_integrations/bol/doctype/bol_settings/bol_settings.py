@@ -16,6 +16,8 @@ from marketplace_integrations.bol.permissions import check_bol_role
 
 REQUIRED_WHEN_ENABLED = ("client_id", "client_secret", "company")
 BOL_CURRENCY = "EUR"
+# Track & Trace from Carrier Labels listens to this app's shipping events (carrier_labels.py, ADR-019).
+SHIPPING_APP = "shipping_integrations"
 
 
 class BolSettings(Document):
@@ -27,6 +29,7 @@ class BolSettings(Document):
 		self.validate_stock_sync()
 		self.validate_order_import()
 		self.validate_vvb()
+		self.validate_carrier_labels()
 		self.validate_invoicing()
 		self.validate_invoice_import()
 		if not self.enabled:
@@ -101,6 +104,25 @@ class BolSettings(Document):
 		if self.use_vvb and not self.push_shipments:
 			frappe.throw(
 				_("Switch on Push Shipments before Use Verzenden via bol."), title=_("Missing Settings")
+			)
+
+	def validate_carrier_labels(self):
+		if not self.track_and_trace_from_labels:
+			return
+		# The codes reach bol through the shipment confirmation (story 08).
+		if not self.push_shipments:
+			frappe.throw(
+				_("Switch on Push Shipments before Track & Trace from Carrier Labels."),
+				title=_("Missing Settings"),
+			)
+		if SHIPPING_APP not in frappe.get_installed_apps():
+			# Not an error: the app may be installed later. Until then no label fills in a code.
+			frappe.msgprint(
+				_(
+					"The Shipping Integrations app isn't installed, so no carrier label fills in the bol Track & Trace yet. Fill it in by hand until it is."
+				),
+				title=_("Shipping Integrations Not Installed"),
+				indicator="orange",
 			)
 
 	def validate_invoicing(self):

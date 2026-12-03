@@ -28,3 +28,26 @@ Submitting a Delivery Note for a bol order confirms the shipment at bol, with tr
 5. A Delivery Note whose shipment is `Pending`, `Confirmed` or `Unknown` can't be cancelled: process a return instead
    ([Returns](10-returns.md)). A `Failed` one can.
 6. On the demo environment a shipment stays `Pending`: bol's demo never finishes its processes.
+
+## Labels from the Shipping Integrations app
+
+Design: [ADR-019](../decisions.md#adr-019--track--trace-from-carrier-labels-2026-12-03).
+
+When labels are made with the [Shipping Integrations](https://github.com/candemiralp/erpnext-shipping-integrations)
+app (**Ship with carrier** on the Delivery Note), their track & trace can reach bol by itself. That app makes the
+label only from a **submitted** Delivery Note, so the code isn't there yet when you submit.
+
+1. In Bol Settings (*Shipments*) tick **Track & Trace from Carrier Labels** (needs *Push Shipments*). Delivery Notes
+   for items you ship yourself can then be submitted without a code, even with *Require Track & Trace* on. Saving
+   warns when the Shipping Integrations app isn't installed; nothing fills in a code until it is.
+2. Submit the Delivery Note (bol confirms the shipment), then **Ship with carrier**. When the label is made, *bol
+   Track & Trace* is filled in with its barcode and *bol Transporter* with bol's code for the carrier (PostNL:
+   `TNT`). The code is sent to bol as in step 4 above: at once when the shipment is `Confirmed`, otherwise as soon
+   as bol has it. The timeline says what was filled in.
+3. bol takes one code per shipment: with several parcels, the first parcel's code is used. A code already on the
+   Delivery Note (typed by hand, or another parcel's) is never overwritten; the timeline names the unused one.
+4. **Void and new label.** Voiding a label takes its code off the Delivery Note, and the next label fills in its own.
+   If bol already had the voided code, correct it in the bol seller dashboard (the timeline says so).
+5. A carrier without a bol transporter code gets a timeline note: fill in *bol Transporter* and *bol Track & Trace*
+   by hand. Delivery Notes with a Verzenden via bol label, and items bol ships, are left alone: don't also use
+   **Ship with carrier** on them.
